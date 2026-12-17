@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Revisión local de formatos de pago y exports de auditorías.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DLNT+DDXKIOFSSyD0newWN3qxmTKUc8Tk6of0+K3CTk=' 'sha256-8SB8e3cw0BONR/RkmMj8+/Vdz9Cpx2rq+jycHYsKvGA=' 'sha256-BTcDimNHbHn0N3GG83EIyiDaUFFXV26K1ElZ3BF2qdQ=' 'sha256-Ul0oAQUC3pxcINOZ9Dye3tbPY7ZyHq6X5T6MOj0BWJE=' 'sha256-JktGREH881cUbMxX1beAw+ezMKafMSRPA3kPHhfw8ig=' 'sha256-vk/Dk/O63vYDFMTWUNi5qiJnyIRLmNCLIjdbAWip3nI=' 'sha256-YL8/v9NFPCo/FZTooSffGqQJKcxelsWqvGkRbk+9CgQ='; style-src 'sha256-0jCCUxpgBtM+nnJFMzaA5PhuAGWhp3ikKmpnSVoiHX0='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DLNT+DDXKIOFSSyD0newWN3qxmTKUc8Tk6of0+K3CTk=' 'sha256-8SB8e3cw0BONR/RkmMj8+/Vdz9Cpx2rq+jycHYsKvGA=' 'sha256-BTcDimNHbHn0N3GG83EIyiDaUFFXV26K1ElZ3BF2qdQ=' 'sha256-Ul0oAQUC3pxcINOZ9Dye3tbPY7ZyHq6X5T6MOj0BWJE=' 'sha256-tsBOMLZEs4wqO3ZEwD1qPBEPCqP7z+5YAUL8Rhs43EQ=' 'sha256-vk/Dk/O63vYDFMTWUNi5qiJnyIRLmNCLIjdbAWip3nI=' 'sha256-YL8/v9NFPCo/FZTooSffGqQJKcxelsWqvGkRbk+9CgQ='; style-src 'sha256-0jCCUxpgBtM+nnJFMzaA5PhuAGWhp3ikKmpnSVoiHX0='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
   <title>Generador de alertas de validación</title>
   <style>:root{font:16px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif;color-scheme:light;--ink:#173652;--muted:#4e6580;--blue:#1b5ea5;--blue-deep:#154c89;--teal:#0d9488;--line:#dce6f2;--surface:#fff;--pale:#eef5fc;--danger:#992e3c;--ok:#16705a;--shadow:0 1px 2px rgba(23,54,82,.05),0 4px 14px rgba(23,54,82,.04)}
 *{box-sizing:border-box}
@@ -126,7 +126,7 @@ thead{background:#f1f6fc}
       <div class="catalog-row">
         <div>
           <h2 id="catalog-title">Padrón de validadores</h2>
-          <p>Sube un Excel con <strong>Nombre</strong>, <strong>Correo</strong> y, si aplica, <strong>Alias</strong> del export. Separa varios alias con punto y coma.</p>
+          <p>Sube un Excel con <strong>Nombre</strong> y <strong>Correo</strong>. Si el export trae un guion, déjalo tal cual. Puedes separar varios <strong>Alias</strong> con punto y coma.</p>
         </div>
         <div class="button-group">
           <label class="button file-picker" for="catalog-file">Cargar padrón
@@ -1069,7 +1069,13 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   const engine = typeof module !== "undefined" && module.exports ? require("./engine.js") : root.AlertEngine;
   const { emailOf, norm } = engine;
   const wordKey = value => norm(value).replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-  const lookupKey = value => emailOf(value) || wordKey(value);
+  function exportAccount(value) {
+    const account = String(value ?? "").trim();
+    return /^[^\s@<>]+-[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}$/i.test(account) ? account : "";
+  }
+  const contact = value => emailOf(value) || exportAccount(value);
+  const lookupKey = value => contact(value).toLowerCase() || wordKey(value);
+  const exportKey = email => email.replace("@", "-");
   const header = value => wordKey(value).replace(/ /g, "");
   const columns = [
     ["Nombre", "Nombre completo", "Validador", "Nombre del validador"],
@@ -1099,12 +1105,13 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         const rawEmail = String(row[emailCol] ?? "").trim();
         const aliases = String(row[aliasCol] ?? "").split(/[;|\n]+/).map(alias => alias.trim()).filter(Boolean);
         if (!name && !rawEmail && !aliases.length) return;
-        const email = emailOf(rawEmail);
+        const email = contact(rawEmail);
         if (!wordKey(name) || !email) invalid.push(firstRow + index + 1);
         else entries.push({ name, email, aliases });
       });
       if (invalid.length) throw new Error("Revisa el nombre o correo en las filas " + invalid.slice(0, 8).join(", ") +
-        (invalid.length > 8 ? " y " + (invalid.length - 8) + " más" : "") + ".");
+        (invalid.length > 8 ? " y " + (invalid.length - 8) + " más" : "") +
+        ". Usa un correo con @ o el identificador con guion tal como aparece en el export.");
       if (!entries.length) throw new Error("El padrón debe tener al menos un nombre con correo.");
       return entries;
     }
@@ -1116,22 +1123,27 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     const lookup = new Map();
     const fileNames = new Map();
     for (const entry of entries) {
-      if (!entry || typeof entry.name !== "string" || !wordKey(entry.name) || !emailOf(entry.email) ||
+      if (!entry || typeof entry.name !== "string" || !wordKey(entry.name) || !contact(entry.email) ||
         !Array.isArray(entry.aliases) || entry.aliases.some(alias => typeof alias !== "string")) throw new Error("Padrón inválido.");
-      const email = emailOf(entry.email);
-      if (!people.has(email)) people.set(email, { name: entry.name, email });
+      const email = contact(entry.email);
+      const account = email.toLowerCase();
+      if (!people.has(account)) people.set(account, { name: entry.name, email });
       for (const value of [entry.email, entry.name, ...entry.aliases]) {
         const key = lookupKey(value);
         if (!key) continue;
-        if (!lookup.has(key)) lookup.set(key, new Set());
-        lookup.get(key).add(email);
-        if (!emailOf(value) && (value === entry.name || /[\p{L}\p{N}].{2,}/u.test(value))) fileNames.set(wordKey(value), key);
+        const address = emailOf(value);
+        for (const variant of address ? [key, exportKey(address)] : [key]) {
+          if (!lookup.has(variant)) lookup.set(variant, new Set());
+          lookup.get(variant).add(account);
+        }
+        if (!contact(value) && (value === entry.name || /[\p{L}\p{N}].{2,}/u.test(value))) fileNames.set(wordKey(value), key);
       }
     }
     function identify(value) {
       const key = lookupKey(value);
       if (people.has(key)) return people.get(key);
-      const emails = lookup.get(key);
+      const email = emailOf(value);
+      const emails = lookup.get(key) || (email && lookup.get(exportKey(email)));
       return emails?.size === 1 ? people.get([...emails][0]) : null;
     }
     function fromFile(filename) {
