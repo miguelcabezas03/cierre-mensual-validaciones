@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Revisión local de formatos de pago y exports de auditorías.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DLNT+DDXKIOFSSyD0newWN3qxmTKUc8Tk6of0+K3CTk=' 'sha256-8SB8e3cw0BONR/RkmMj8+/Vdz9Cpx2rq+jycHYsKvGA=' 'sha256-BTcDimNHbHn0N3GG83EIyiDaUFFXV26K1ElZ3BF2qdQ=' 'sha256-xJ0L7xArvl1jyEcJ0jC/HpA7/+Mdar4xjRzjv8okTso=' 'sha256-S0AH6GduPBSfWeo4XcYDNDQ3CZGwgG0vAkuzYrIEcPI=' 'sha256-ulqFMr9noM/bw7KfcUQHSfGJg0Pgdz2NrhLbyHPR0cM='; style-src 'sha256-YfAWE3d+8hXOje6TRq4iNB8sns/mItswIY5n3VTwuKg='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DLNT+DDXKIOFSSyD0newWN3qxmTKUc8Tk6of0+K3CTk=' 'sha256-8SB8e3cw0BONR/RkmMj8+/Vdz9Cpx2rq+jycHYsKvGA=' 'sha256-BTcDimNHbHn0N3GG83EIyiDaUFFXV26K1ElZ3BF2qdQ=' 'sha256-Iq9leEUscUj1xBixb9h8hp1lLuAzhlUvAX21In3s6xg=' 'sha256-TSdNWe6OWbdUid59MI87yzuIy3V1fCSN5/XyPTHvbB8=' 'sha256-8D/AJaOkhgFsQOJLcQvtEFyQrBg7G97R72sozWlZhEo='; style-src 'sha256-YfAWE3d+8hXOje6TRq4iNB8sns/mItswIY5n3VTwuKg='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
   <title>Generador de alertas de validación</title>
   <style>:root{font:16px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif;color-scheme:light;--ink:#173652;--muted:#4e6580;--blue:#1b5ea5;--blue-deep:#154c89;--teal:#0d9488;--line:#dce6f2;--surface:#fff;--pale:#eef5fc;--danger:#992e3c;--ok:#16705a;--shadow:0 1px 2px rgba(23,54,82,.05),0 4px 14px rgba(23,54,82,.04)}
 *{box-sizing:border-box}
@@ -130,7 +130,7 @@ thead{background:#f1f6fc}
           <section class="upload" id="drop-pay" aria-labelledby="pay-title">
             <div class="upload-title">
               <span class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM14 3v5h5M10 12h5m-5 4h5"/></svg></span>
-              <div><h3 id="pay-title">Formatos de pago</h3><p>Archivos por validador con hoja <strong>Data</strong>.</p></div>
+              <div><h3 id="pay-title">Formatos de pago</h3><p>Archivos por validador con hoja <strong>Data</strong>. Usa el correo del validador si lo tienes.</p></div>
             </div>
             <label class="button file-picker" for="pay">Elegir formatos o ZIP
               <input id="pay" type="file" accept=".xlsx,.zip" multiple>
@@ -141,7 +141,7 @@ thead{background:#f1f6fc}
           <section class="upload" id="drop-audit" aria-labelledby="audit-title">
             <div class="upload-title">
               <span class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 17V9m6 8V5m6 12v-5M4 5l3-2"/></svg></span>
-              <div><h3 id="audit-title">Exports de auditorías</h3><p>Export del sistema con hoja <strong>Export</strong>.</p></div>
+              <div><h3 id="audit-title">Exports de auditorías</h3><p>Archivos con hoja <strong>Export</strong> para cruzar ID, país, validador y fecha de validación.</p></div>
             </div>
             <label class="button file-picker" for="audit">Elegir exports o ZIP
               <input id="audit" type="file" accept=".xlsx,.zip" multiple>
@@ -164,9 +164,10 @@ thead{background:#f1f6fc}
       <details>
         <summary id="rules-title">Qué se revisa</summary>
         <ul>
-          <li>En <strong>Data</strong>, revisa que cada fila tenga ID de encuesta, Survey Name, fecha de validación y validador.</li>
-          <li>Marca el mismo ID asignado a varios validadores y el mismo ID con el mismo Survey repetido para un validador o un auditor.</li>
-          <li>Busca estas repeticiones entre todos los archivos cargados de cada tipo. Un ID puede aparecer tanto en un formato como en el export.</li>
+          <li>En <strong>Data</strong>, exige ID de encuesta, Survey Name, validador y una fecha de validación válida. FOTOS, Comentario adicional y Horarios son opcionales.</li>
+          <li>Cruza <strong>ID de encuesta</strong> con <strong>ID audito</strong> y compara el día de validación. El país del export se incluye como evidencia.</li>
+          <li>Identifica al validador por correo. Si Data trae un nombre, busca el correo en las coincidencias del export y marca los casos pendientes o ambiguos.</li>
+          <li>Revisa IDs repetidos. Cuando el export incluye Auditor y Survey, también busca el mismo ID y Survey repetido por auditor.</li>
         </ul>
       </details>
     </section>
@@ -189,7 +190,7 @@ thead{background:#f1f6fc}
           <div class="filters" id="filters" hidden>
             <label for="kind">Origen<select id="kind"><option value="">Todos</option><option value="pay">Formatos de pago</option><option value="audit">Auditorías</option></select></label>
             <label for="rule">Regla<select id="rule"></select></label>
-            <label for="search">Buscar<input id="search" type="search" placeholder="ID, archivo, persona o código"></label>
+            <label for="search">Buscar<input id="search" type="search" placeholder="ID, correo, país o código"></label>
           </div>
           <div id="issues"></div>
           <div id="paging" class="paging" hidden>
@@ -604,6 +605,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   const text = value => value == null ? "" : String(value).trim();
   const norm = value => text(value).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ");
   const header = value => norm(value).replace(/[^a-z0-9]/g, "");
+  const emailHeaders = ["Correo del validador", "Correo validador", "Email del validador", "Email validador"];
   const specs = {
     pay: {
       label: "Formato de pago", sheet: "Data",
@@ -613,17 +615,16 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         date: ["Fecha de validación", "Fecha validación"],
         validator: ["Validador"]
       },
-      extra: { extra: ["FOTOS"], notes: ["Comentario adicional"], schedule: ["Horarios"] }
+      extra: { email: emailHeaders, extra: ["FOTOS"], notes: ["Comentario adicional"], schedule: ["Horarios"] }
     },
     audit: {
       label: "Export de auditorías", sheet: "Export",
       required: {
-        id: ["ID audito", " ID auditoría", "ID de auditoría"],
-        survey: ["Survey", "Survey Name"],
-        auditor: ["Auditor"]
+        id: ["ID audito", "ID auditoría", "ID de auditoría"],
+        country: ["País"], validator: ["Validador"], date: ["Fecha de validación", "Fecha validación"]
       },
       extra: {
-        validator: ["Validador"], date: ["Fecha de validación", "Fecha validación"],
+        email: emailHeaders, survey: ["Survey", "Survey Name"], auditor: ["Auditor"],
         status: ["Estado"], store: ["ID PDV"], auditDate: ["Fecha audito", "Fecha de auditoría"]
       }
     }
@@ -638,11 +639,19 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     "EST-003": ["Hoja sin registros", "Verifica si este archivo debía incluir datos para el período que estás revisando."],
     "PAG-001": ["Campos obligatorios incompletos", "Completa los campos indicados en la fila original y ejecuta de nuevo la revisión."],
     "PAG-002": ["Fecha de validación inválida", "Verifica la fecha en Excel y corrígela como fecha real o con el formato día/mes/año."],
-    "AUD-001": ["Datos insuficientes para revisar auditoría", "Verifica el ID de auditoría, el Survey y el auditor en el export de origen."],
+    "AUD-001": ["ID o país faltante en el export", "Completa el dato en el export de origen para identificar la auditoría."],
+    "CRU-001": ["ID de pago ausente en el export", "Verifica el ID de encuesta y que hayas cargado el export que cubre el país y período del registro."],
+    "CRU-002": ["Correo del validador sin confirmar", "Obtén un export que incluya el correo del validador. En Data puedes usar ese mismo correo en la columna Validador."],
+    "CRU-003": ["Correo del validador distinto al export", "Confirma la asignación con el responsable y registra el correo correcto en la fila de Data."],
+    "CRU-004": ["Coincidencia ambigua en el export", "Revisa las filas del export y confirma cuál corresponde al país, al validador y a la fecha correctos."],
+    "CRU-005": ["Fecha del export ausente o inválida", "Confirma la fecha de validación en el sistema y vuelve a generar el export."],
+    "CRU-006": ["Fecha de validación distinta al export", "Contrasta las fechas con el responsable y corrige el formato de pago con la fecha de validación confirmada."],
     "DUP-001": ["ID reportado por varios validadores", "Contrasta las filas con los validadores y confirma a quién corresponde registrar la producción."],
     "DUP-002": ["ID y Survey repetidos para un validador", "Comprueba si las filas corresponden a la misma labor antes de corregir el formato de pago."],
     "DUP-003": ["ID y Survey repetidos para un auditor", "Confirma con el export de origen si se trata de un duplicado o de eventos distintos del mismo auditor."],
-    "DUP-004": ["ID de auditoría con varios validadores", "Revisa el historial de la auditoría para identificar por qué el mismo ID tiene varios validadores."]
+    "DUP-004": ["ID de auditoría con varios validadores", "Revisa el historial de la auditoría para identificar por qué el mismo ID tiene varios validadores."],
+    "DUP-005": ["ID reclamado por distintos validadores sin confirmar", "Verifica quién reportó el ID y completa el correo de cada validador en el formato."],
+    "DUP-006": ["ID y Survey repetidos con identidad pendiente", "Verifica las filas repetidas y completa el correo del validador para confirmar si corresponden a la misma persona."]
   };
 
   const limits = { spreadsheet: 40_000_000, expandedZip: 460_000_000, zip: 460_000_000, entries: 300 };
@@ -694,9 +703,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       return d ? validDay(d.y, d.m, d.d) : "";
     }
     const valueText = text(value);
-    const iso = valueText.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?=$|[ T])/);
+    const iso = valueText.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[ T](?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:[.,]\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/i);
     if (iso) return validDay(+iso[1], +iso[2], +iso[3]);
-    const dmy = valueText.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})(?=$|[ T])/);
+    const dmy = valueText.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})(?:\s+(?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d)?(?:\s*(?:AM|PM))?)?$/i);
     return dmy ? validDay(+dmy[3], +dmy[2], +dmy[1]) : "";
   }
 
@@ -708,6 +717,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     const value = valueOf(cell);
     return typeof value === "number" && /^0{2,}$/.test(cell?.z || "")
       ? text(xlsx.SSF.format(cell.z, value)) : text(value);
+  }
+
+  function emailOf(value) {
+    const original = text(value);
+    const address = original.match(/<([^<>]+)>$/)?.[1].trim() || original;
+    return /^[^\s@<>]+@[^\s@<>.]+(?:\.[^\s@<>.]+)+$/.test(address) ? address.toLowerCase() : "";
   }
 
   function parse(document, xlsx) {
@@ -781,15 +796,17 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       if (role === "audit" && /^filtros aplicados/.test(norm(valueOf(selected.status)))) continue;
       const values = Object.fromEntries(Object.entries(selected).map(([key, cell]) => [key, valueOf(cell)]));
       const row = { file, sheet: matched, row: number, id: identifier(selected.id, xlsx),
-        survey: text(values.survey), validator: text(values.validator), auditor: text(values.auditor),
+        survey: text(values.survey), validator: text(values.validator), auditor: text(values.auditor), country: text(values.country),
+        validatorEmail: emailOf(values.email) || emailOf(values.validator),
         date: dateValue(values.date, xlsx, date1904), dateOriginal: selected.date?.t === "e" ? "#ERROR" : text(values.date) };
       data.push(row);
-      const blanks = required.filter(([key]) => key === "date" ? !text(values.date) && selected.date?.t !== "e"
-        : !row[key] || /^[-–—]$/.test(row[key])).map(([, aliases]) => aliases[0].trim());
+      const rowRequired = role === "pay" ? required : required.filter(([key]) => key === "id" || key === "country");
+      const blanks = rowRequired.filter(([key]) => key === "date" ? !usable(values.date) && selected.date?.t !== "e"
+        : key === "validator" ? !usable(row.validator) && !row.validatorEmail : !usable(row[key])).map(([, aliases]) => aliases[0].trim());
       if (blanks.length) notes.push({ code: role === "pay" ? "PAG-001" : "AUD-001",
         summary: "Completa los datos de la fila " + number + ". Campos sin valor: " + blanks.join(", ") + ".", rows: [row] });
-      if (role === "pay" && row.dateOriginal && !row.date) notes.push({ code: "PAG-002",
-        summary: "La fila " + number + " tiene una fecha de validación que Excel no puede interpretar para esta revisión.", rows: [row] });
+      if (role === "pay" && usable(row.dateOriginal) && !row.date) notes.push({ code: "PAG-002",
+        summary: "La fecha de validación de la fila " + number + " no corresponde a un día válido. Usa una fecha de Excel o el formato día/mes/año.", rows: [row] });
     }
     file.rows = data.length;
     file.readable = data.length > 0;
@@ -805,32 +822,139 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       if (!map.has(key)) map.set(key, []);
       map.get(key).push(row);
     }
-    return map.values();
+    return map;
   }
 
   const usable = value => norm(value) && !/^[-–—]$/.test(text(value));
-  const dupKey = (row, key) => [row.id, row.survey, row[key]].every(usable)
-    ? JSON.stringify([norm(row.id), norm(row.survey), norm(row[key])]) : "";
+  const idKey = row => usable(row.id) ? norm(row.id) : "";
+  const enteredName = row => usable(row.validator) && !emailOf(row.validator) ? norm(row.validator) : "";
+  const distinctValues = (rows, key) => [...new Set(rows.map(key).filter(Boolean))];
+  const dupKey = (row, person) => [row.id, row.survey, person].every(usable)
+    ? JSON.stringify([norm(row.id), norm(row.survey), person]) : "";
+
+  function compareSources(pay, audit, alerts) {
+    const linkedEmails = new Map();
+    const auditById = groups(audit, idKey);
+    const payById = groups(pay, idKey);
+    function candidates(row) {
+      const sameId = auditById.get(idKey(row)) || [];
+      const sameSurvey = sameId.filter(match => usable(match.survey) && norm(match.survey) === norm(row.survey));
+      return sameSurvey.length ? sameSurvey : sameId;
+    }
+    const nameEvidence = new Map();
+    for (const row of pay) {
+      const name = enteredName(row);
+      if (!name || !idKey(row)) continue;
+      const sameId = payById.get(idKey(row));
+      if (distinctValues(sameId, item => item.validatorEmail || enteredName(item)).length !== 1) continue;
+      const matches = candidates(row);
+      const emails = distinctValues(matches, match => match.validatorEmail);
+      if (emails.length !== 1 || (row.validatorEmail && row.validatorEmail !== emails[0])) continue;
+      if (!nameEvidence.has(name)) nameEvidence.set(name, new Set());
+      nameEvidence.get(name).add(emails[0]);
+    }
+
+    const missingEmail = new Map();
+    const missingDate = new Map();
+    const crossAlert = (code, summary, rows, affectedRows) => alerts.push({ code, summary, rows, affectedRows });
+    let matched = 0;
+    let compared = 0;
+    for (const row of pay) {
+      const id = idKey(row);
+      if (!id) continue;
+      const initial = candidates(row);
+      if (!initial.length) {
+        crossAlert("CRU-001", "El ID " + row.id + " de Data no aparece en los exports cargados.", [row], [row]);
+        continue;
+      }
+      matched++;
+      const learned = nameEvidence.get(enteredName(row));
+      const expected = row.validatorEmail || (learned?.size === 1 ? [...learned][0] : "");
+      const sameEmail = expected ? initial.filter(item => item.validatorEmail === expected) : [];
+      const matches = sameEmail.length ? sameEmail : initial;
+      const emails = distinctValues(matches, item => item.validatorEmail);
+      const dates = distinctValues(matches, item => item.date);
+      const countries = distinctValues(matches, item => usable(item.country) ? norm(item.country) : "");
+      const evidence = [row, ...matches];
+      if (!emails.length) {
+        const account = matches.find(item => usable(item.validator))?.validator;
+        const groupKey = account ? "export:" + norm(account) : "pago:" + norm(row.validator);
+        if (!missingEmail.has(groupKey)) missingEmail.set(groupKey, { account, pay: new Set(), audit: new Set() });
+        const group = missingEmail.get(groupKey);
+        group.pay.add(row);
+        matches.forEach(match => group.audit.add(match));
+      } else if (expected && !sameEmail.length && (row.validatorEmail || matches.every(item => item.validatorEmail))) {
+        crossAlert("CRU-003", "Para el ID " + row.id + ", el correo " + expected + " " +
+          (row.validatorEmail ? "informado en Data" : "vinculado por otros IDs de este lote") +
+          " difiere de " + emails.join(", ") + " en el export.", evidence, [row]);
+      } else if (emails.length === 1 && sameEmail.length) {
+        linkedEmails.set(row, emails[0]);
+      }
+      if (emails.length > 1 || dates.length > 1 || countries.length > 1) {
+        crossAlert("CRU-004", "El ID " + row.id + " tiene registros del export con diferentes " +
+          [emails.length > 1 ? "correos" : "", dates.length > 1 ? "fechas" : "", countries.length > 1 ? "países" : ""]
+            .filter(Boolean).join(", ") + ". Confirma cuál corresponde a Data.", evidence, [row]);
+      }
+      if (dates.length > 1 || countries.length > 1) continue;
+      if (!dates.length) {
+        if (!missingDate.has(id)) missingDate.set(id, { pay: new Set(), audit: new Set() });
+        missingDate.get(id).pay.add(row);
+        matches.forEach(match => missingDate.get(id).audit.add(match));
+        continue;
+      }
+      if (!row.date) continue;
+      compared++;
+      if (row.date !== dates[0]) crossAlert("CRU-006", "Para el ID " + row.id + ", Data registra " + row.date +
+        " y el export registra " + dates[0] + ".", evidence, [row]);
+    }
+    for (const { account, pay: related, audit: sources } of missingEmail.values()) {
+      crossAlert("CRU-002", (account ? "El validador «" + account + "» aparece en el export sin un correo válido. "
+        : "El export no contiene un correo de validador para estas coincidencias. ") +
+        "Quedan " + related.size + " filas de pago pendientes de confirmar por correo.", [...related, ...sources], [...sources]);
+    }
+    for (const [id, { pay: related, audit: sources }] of missingDate) {
+      crossAlert("CRU-005", "El export no aporta una fecha de validación válida para el ID " +
+        ([...related][0]?.id || id) + ".", [...related, ...sources], [...sources]);
+    }
+    return { matched, compared, linkedEmails };
+  }
 
   function run(parsed) {
     const files = parsed.map(item => item.file);
     const rows = parsed.flatMap(item => item.rows);
     const alerts = parsed.flatMap(item => item.notes);
-    for (const role of ["pay", "audit"]) {
-      const source = rows.filter(row => row.file.role === role);
-      for (const sameId of groups(source, row => usable(row.id) && usable(row.validator) ? norm(row.id) : "")) {
-        const people = new Map(sameId.map(row => [norm(row.validator), row.validator]));
-        if (people.size > 1) alerts.push({ code: role === "pay" ? "DUP-001" : "DUP-004",
-          summary: "El ID " + sameId[0].id + " está asociado a " + people.size + " validadores distintos en " +
-            (role === "pay" ? "los formatos de pago" : "los exports") + " cargados.", rows: sameId });
+    const pay = rows.filter(row => row.file.role === "pay");
+    const audit = rows.filter(row => row.file.role === "audit");
+    const cross = pay.length > 0 && audit.some(idKey) ? compareSources(pay, audit, alerts) : null;
+    const identity = row => row.validatorEmail || cross?.linkedEmails.get(row) || "";
+
+    for (const [source, code, label] of [[pay, "DUP-001", "los formatos de pago"], [audit, "DUP-004", "los exports"]]) {
+      for (const sameId of groups(source, idKey).values()) {
+        const emails = distinctValues(sameId, identity);
+        if (emails.length > 1) {
+          alerts.push({ code, summary: "El ID " + sameId[0].id + " está asociado a " + emails.length +
+            " correos de validador distintos en " + label + " cargados.", rows: sameId });
+        } else if (code === "DUP-001" && sameId.some(row => !identity(row)) &&
+            distinctValues(sameId, row => enteredName(row) || identity(row)).length > 1) {
+          alerts.push({ code: "DUP-005", summary: "El ID " + sameId[0].id +
+            " se reportó con distintos nombres o correos. Hay identidades que todavía no se pudieron verificar.", rows: sameId });
+        }
       }
-      const person = role === "pay" ? "validator" : "auditor";
-      for (const samePair of groups(source, row => dupKey(row, person))) {
+    }
+
+    const repeated = [
+      [pay, "DUP-002", identity, "el correo"],
+      [pay, "DUP-006", row => identity(row) ? "" : enteredName(row), "el nombre sin confirmar"],
+      [audit, "DUP-003", row => usable(row.auditor) ? norm(row.auditor) : "", "el auditor"]
+    ];
+    for (const [source, code, person, label] of repeated) {
+      for (const samePair of groups(source, row => dupKey(row, person(row))).values()) {
         if (samePair.length < 2) continue;
         const first = samePair[0];
-        alerts.push({ code: role === "pay" ? "DUP-002" : "DUP-003", rows: samePair,
+        const name = code === "DUP-003" ? first.auditor : code === "DUP-006" ? first.validator : person(first);
+        alerts.push({ code, rows: samePair,
           summary: "El ID " + first.id + " con Survey «" + first.survey + "» aparece " + samePair.length +
-            " veces bajo «" + first[person] + "»." });
+            " veces con " + label + " «" + name + "»." });
       }
     }
     const counts = new Map();
@@ -838,12 +962,16 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       const index = (counts.get(alert.code) || 0) + 1;
       counts.set(alert.code, index);
       const [title, action] = codes[alert.code];
-      return { ...alert, title, action, folio: alert.code + "-" + String(index).padStart(3, "0"),
-        files: [...new Set(alert.rows.map(row => row.file.key))] };
+      const { affectedRows = alert.rows, ...details } = alert;
+      return { ...details, title, action, folio: alert.code + "-" + String(index).padStart(3, "0"),
+        rows: alert.rows.map(row => cross?.linkedEmails.has(row) && !row.validatorEmail
+          ? { ...row, validatorEmail: identity(row) } : row),
+        files: [...new Set(affectedRows.map(row => row.file.key))] };
     });
     const byFile = new Map(files.map(file => [file.key, []]));
     for (const issue of issues) for (const key of issue.files) byFile.get(key).push(issue);
     return { files, issues, byFile, rows: rows.length,
+      cross: { paymentRows: pay.length, active: !!cross, matched: cross?.matched || 0, compared: cross?.compared || 0 },
       affected: files.filter(file => byFile.get(file.key).length).length };
   }
 
@@ -873,6 +1001,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     add("Resumen", ["Indicador", "Valor"], [
       ["Fecha de revisión", dateText.format(generated)], ["Archivos evaluados", result.files.length],
       ["Archivos con hallazgos", result.affected], ["Filas revisadas", result.rows], ["Hallazgos", result.issues.length],
+      ["Filas de pago", result.cross.paymentRows], ["Filas de pago con ID en el export", result.cross.active ? result.cross.matched : "Cruce pendiente"],
+      ["Fechas comparadas", result.cross.active ? result.cross.compared : "Cruce pendiente"],
       ["Un hallazgo puede afectar varias filas. Consulta la hoja Evidencia para ver todas las referencias."]
     ], [36, 30], "Reporte de alertas de validación", false);
     add("Hallazgos",
@@ -881,12 +1011,13 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       [21, 13, 43, 78, 75, 12, 13], "Hallazgos de la revisión");
     const evidence = result.issues.flatMap(issue => issue.rows.map(row => [
       issue.folio, row.file.type, row.file.name, row.sheet || null, row.row ?? null, row.id || null, row.survey || null,
-      row.auditor || null, row.validator || null, row.date ? new Date(row.date + "T00:00:00Z") : row.dateOriginal || null
+      row.country || null, row.auditor || null, row.validator || null, row.validatorEmail || null,
+      row.date ? new Date(row.date + "T00:00:00Z") : row.dateOriginal || null
     ]));
-    const columns = ["Folio", "Tipo de archivo", "Archivo", "Hoja", "Fila", "ID", "Survey Name", "Auditor", "Validador", "Fecha de validación"];
+    const columns = ["Folio", "Tipo de archivo", "Archivo", "Hoja", "Fila", "ID", "Survey Name", "País", "Auditor", "Validador informado", "Correo del validador", "Fecha de validación"];
     const block = 900_000;
     for (let i = 0; i < evidence.length; i += block) add(i ? "Evidencia " + (i / block + 1) : "Evidencia", columns,
-      evidence.slice(i, i + block), [21, 22, 64, 12, 9, 18, 34, 30, 30, 23], "Filas y archivos de origen");
+      evidence.slice(i, i + block), [21, 22, 64, 12, 9, 18, 34, 14, 27, 30, 36, 23], "Filas y archivos de origen");
     add("Archivos", ["Tipo", "Archivo", "Hoja", "Filas revisadas", "Hallazgos", "Estado"],
       result.files.map(file => {
         const relevant = result.byFile.get(file.key).length;
@@ -976,8 +1107,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
           row.row ? "fila " + row.row : "",
           row.id ? "ID " + row.id : "",
           row.survey ? "Survey " + row.survey : "",
+          row.country ? "país " + row.country : "",
           row.auditor ? "auditor " + row.auditor : "",
           row.validator ? "validador " + row.validator : "",
+          row.validatorEmail && row.validatorEmail !== row.validator?.toLowerCase() ? "correo " + row.validatorEmail : "",
           row.date ? "fecha " + row.date : row.dateOriginal ? "valor de fecha «" + row.dateOriginal + "»" : ""
         ].filter(Boolean).join(" / ");
         paragraph(description, colors.note, left + 3, span - 3, 8.7);
@@ -1111,9 +1244,15 @@ function renderMetrics() {
     card.append(element("span", label), element("strong", num.format(value)));
     return card;
   }));
-  $("result-subtitle").textContent = result.issues.length
+  const reportSummary = result.issues.length
     ? "El Excel reúne los hallazgos del lote. El ZIP incluye un PDF por archivo afectado."
     : "Los archivos cargados superaron las reglas de revisión.";
+  const cross = result.cross;
+  const crossSummary = cross.active
+    ? "IDs encontrados en el export: " + num.format(cross.matched) + " de " + num.format(cross.paymentRows) +
+      " filas de pago. Fechas comparadas: " + num.format(cross.compared) + "."
+    : cross.paymentRows ? "Agrega un export con registros válidos para cruzar las fechas y confirmar los correos." : "";
+  $("result-subtitle").textContent = [crossSummary, reportSummary].filter(Boolean).join(" ");
 }
 
 function setView(fileView) {
@@ -1135,7 +1274,9 @@ function renderFiles() {
 
 function description(row) {
   return [row.file.name, row.sheet ? "hoja " + row.sheet : "", row.row ? "fila " + row.row : "",
-    row.id ? "ID " + row.id : "", row.survey, row.auditor, row.validator, row.date].filter(Boolean).join(" · ");
+    row.id ? "ID " + row.id : "", row.survey, row.country, row.auditor, row.validator,
+    row.validatorEmail && row.validatorEmail !== row.validator.toLowerCase() ? row.validatorEmail : "",
+    row.date || row.dateOriginal].filter(Boolean).join(" · ");
 }
 
 function renderIssue(issue) {
@@ -1174,7 +1315,8 @@ function filter() {
   const kind = $("kind").value;
   const code = $("rule").value;
   const search = engine.norm($("search").value);
-  selectedIssues = result.issues.filter(issue => (!kind || issue.rows.some(row => row.file.role === kind)) &&
+  const filesOfKind = new Set(result.files.filter(file => file.role === kind).map(file => file.key));
+  selectedIssues = result.issues.filter(issue => (!kind || issue.files.some(key => filesOfKind.has(key))) &&
     (!code || code === issue.code) &&
     (!search || engine.norm([issue.folio, issue.title, issue.summary, ...issue.rows.map(description)].join(" ")).includes(search)));
   page = 0;
