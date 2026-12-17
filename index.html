@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Revisión local de formatos de pago y exports de auditorías.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DLNT+DDXKIOFSSyD0newWN3qxmTKUc8Tk6of0+K3CTk=' 'sha256-8SB8e3cw0BONR/RkmMj8+/Vdz9Cpx2rq+jycHYsKvGA=' 'sha256-BTcDimNHbHn0N3GG83EIyiDaUFFXV26K1ElZ3BF2qdQ=' 'sha256-Iq9leEUscUj1xBixb9h8hp1lLuAzhlUvAX21In3s6xg=' 'sha256-TSdNWe6OWbdUid59MI87yzuIy3V1fCSN5/XyPTHvbB8=' 'sha256-8D/AJaOkhgFsQOJLcQvtEFyQrBg7G97R72sozWlZhEo='; style-src 'sha256-YfAWE3d+8hXOje6TRq4iNB8sns/mItswIY5n3VTwuKg='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DLNT+DDXKIOFSSyD0newWN3qxmTKUc8Tk6of0+K3CTk=' 'sha256-8SB8e3cw0BONR/RkmMj8+/Vdz9Cpx2rq+jycHYsKvGA=' 'sha256-BTcDimNHbHn0N3GG83EIyiDaUFFXV26K1ElZ3BF2qdQ=' 'sha256-Ul0oAQUC3pxcINOZ9Dye3tbPY7ZyHq6X5T6MOj0BWJE=' 'sha256-JktGREH881cUbMxX1beAw+ezMKafMSRPA3kPHhfw8ig=' 'sha256-vk/Dk/O63vYDFMTWUNi5qiJnyIRLmNCLIjdbAWip3nI=' 'sha256-YL8/v9NFPCo/FZTooSffGqQJKcxelsWqvGkRbk+9CgQ='; style-src 'sha256-0jCCUxpgBtM+nnJFMzaA5PhuAGWhp3ikKmpnSVoiHX0='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
   <title>Generador de alertas de validación</title>
   <style>:root{font:16px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif;color-scheme:light;--ink:#173652;--muted:#4e6580;--blue:#1b5ea5;--blue-deep:#154c89;--teal:#0d9488;--line:#dce6f2;--surface:#fff;--pale:#eef5fc;--danger:#992e3c;--ok:#16705a;--shadow:0 1px 2px rgba(23,54,82,.05),0 4px 14px rgba(23,54,82,.04)}
 *{box-sizing:border-box}
@@ -29,6 +29,10 @@ h2{font-size:1.34rem;letter-spacing:-.026em}
 h3{font-size:1.06rem;letter-spacing:-.01em}
 .hero p{color:#345876;max-width:62ch;margin-top:9px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.catalog{padding:clamp(14px,2.5vw,20px) clamp(16px,3vw,26px);margin-bottom:14px}
+.catalog-row{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
+.catalog-row p{color:var(--muted);font-size:.93rem;margin-top:3px}
+.catalog .notice{margin-top:8px}
 .intake{padding:clamp(16px,3vw,26px)}
 .card-title,.section-bar,.run-row,.paging{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .card-title{margin-bottom:16px}
@@ -47,6 +51,7 @@ h3{font-size:1.06rem;letter-spacing:-.01em}
 .file-picker{position:relative;cursor:pointer}
 .file-picker:focus-within{outline:3px solid #397bbd;outline-offset:3px}
 .file-picker input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.file-picker:has(input:disabled){opacity:.55;cursor:default}
 .upload .upload-count{margin-top:7px;font-size:.84rem}
 .upload details{margin-top:8px;font-size:.86rem}
 summary{cursor:pointer;font-weight:650;color:var(--blue-deep)}
@@ -117,6 +122,22 @@ thead{background:#f1f6fc}
         <p>Revisa los formatos de pago y los exports de auditorías antes del cierre.</p>
       </div>
     </section>
+    <section class="card catalog" aria-labelledby="catalog-title">
+      <div class="catalog-row">
+        <div>
+          <h2 id="catalog-title">Padrón de validadores</h2>
+          <p>Sube un Excel con <strong>Nombre</strong>, <strong>Correo</strong> y, si aplica, <strong>Alias</strong> del export. Separa varios alias con punto y coma.</p>
+        </div>
+        <div class="button-group">
+          <label class="button file-picker" for="catalog-file">Cargar padrón
+            <input id="catalog-file" type="file" accept=".xlsx">
+          </label>
+          <button id="catalog-template" class="button light" type="button">Descargar plantilla</button>
+          <button id="catalog-remove" class="button light" type="button" hidden>Quitar padrón</button>
+        </div>
+      </div>
+      <p id="catalog-state" class="notice" role="status" aria-live="polite"></p>
+    </section>
     <section class="card intake" aria-labelledby="upload-title">
       <div class="card-title">
         <div>
@@ -141,7 +162,7 @@ thead{background:#f1f6fc}
           <section class="upload" id="drop-audit" aria-labelledby="audit-title">
             <div class="upload-title">
               <span class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 17V9m6 8V5m6 12v-5M4 5l3-2"/></svg></span>
-              <div><h3 id="audit-title">Exports de auditorías</h3><p>Archivos con hoja <strong>Export</strong> para cruzar ID, país, validador y fecha de validación.</p></div>
+              <div><h3 id="audit-title">Exports de auditorías</h3><p>Archivos con hoja <strong>Export</strong> o <strong>Sheet1</strong> de SurveyToGo.</p></div>
             </div>
             <label class="button file-picker" for="audit">Elegir exports o ZIP
               <input id="audit" type="file" accept=".xlsx,.zip" multiple>
@@ -165,8 +186,8 @@ thead{background:#f1f6fc}
         <summary id="rules-title">Qué se revisa</summary>
         <ul>
           <li>En <strong>Data</strong>, exige ID de encuesta, Survey Name, validador y una fecha de validación válida. FOTOS, Comentario adicional y Horarios son opcionales.</li>
-          <li>Cruza <strong>ID de encuesta</strong> con <strong>ID audito</strong> y compara el día de validación. El país del export se incluye como evidencia.</li>
-          <li>Identifica al validador por correo. Si Data trae un nombre, busca el correo en las coincidencias del export y marca los casos pendientes o ambiguos.</li>
+          <li>Cruza <strong>ID de encuesta</strong> con <strong>ID audito</strong> en Export o <strong>SbjNum</strong> en Sheet1. En Sheet1, usa <strong>RvwName</strong> y <strong>RvwTime</strong>.</li>
+          <li>Con el padrón activo, reconoce el correo por nombre o alias, y puede usar el nombre del archivo de pago. Omite las filas del export cuyo validador no está en el padrón.</li>
           <li>Revisa IDs repetidos. Cuando el export incluye Auditor y Survey, también busca el mismo ID y Survey repetido por auditor.</li>
         </ul>
       </details>
@@ -629,6 +650,11 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       }
     }
   };
+  const surveyToGo = {
+    label: specs.audit.label, sheet: "Sheet1",
+    required: { id: ["SbjNum"], validator: ["RvwName"], date: ["RvwTime"] },
+    extra: { country: ["País", "Country"], survey: ["Survey Name", "Survey"], auditor: ["Srvyr"], status: ["Status"] }
+  };
 
   const codes = {
     "ARC-001": ["Archivo ilegible", "Comprueba que sea un Excel .xlsx o un ZIP válido y vuelve a cargar el original."],
@@ -640,12 +666,14 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     "PAG-001": ["Campos obligatorios incompletos", "Completa los campos indicados en la fila original y ejecuta de nuevo la revisión."],
     "PAG-002": ["Fecha de validación inválida", "Verifica la fecha en Excel y corrígela como fecha real o con el formato día/mes/año."],
     "AUD-001": ["ID o país faltante en el export", "Completa el dato en el export de origen para identificar la auditoría."],
+    "PAD-001": ["Validador de pago fuera del padrón", "Revisa el nombre del archivo y la columna Validador. Si corresponde a un validador autorizado, registra su nombre y correo o añade su alias al padrón."],
     "CRU-001": ["ID de pago ausente en el export", "Verifica el ID de encuesta y que hayas cargado el export que cubre el país y período del registro."],
     "CRU-002": ["Correo del validador sin confirmar", "Obtén un export que incluya el correo del validador. En Data puedes usar ese mismo correo en la columna Validador."],
     "CRU-003": ["Correo del validador distinto al export", "Confirma la asignación con el responsable y registra el correo correcto en la fila de Data."],
     "CRU-004": ["Coincidencia ambigua en el export", "Revisa las filas del export y confirma cuál corresponde al país, al validador y a la fecha correctos."],
     "CRU-005": ["Fecha del export ausente o inválida", "Confirma la fecha de validación en el sistema y vuelve a generar el export."],
     "CRU-006": ["Fecha de validación distinta al export", "Contrasta las fechas con el responsable y corrige el formato de pago con la fecha de validación confirmada."],
+    "CRU-007": ["ID sin revisión de un validador del padrón", "Comprueba que el export incluya la revisión del validador correspondiente y que su usuario de export esté asociado a su correo en el padrón."],
     "DUP-001": ["ID reportado por varios validadores", "Contrasta las filas con los validadores y confirma a quién corresponde registrar la producción."],
     "DUP-002": ["ID y Survey repetidos para un validador", "Comprueba si las filas corresponden a la misma labor antes de corregir el formato de pago."],
     "DUP-003": ["ID y Survey repetidos para un auditor", "Confirma con el export de origen si se trata de un duplicado o de eventos distintos del mismo auditor."],
@@ -727,7 +755,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
 
   function parse(document, xlsx) {
     const { name, role, bytes, failure, key } = document;
-    const spec = specs[role];
+    let spec = specs[role];
     const file = { key, name, role, type: spec.label, sheet: spec.sheet, rows: 0, readable: false };
     const notes = [];
     const basic = (code, summary, sheet = file.sheet, row = null) => notes.push({
@@ -743,34 +771,38 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     try {
       const meta = xlsx.read(bytes, { type: "array", bookSheets: true });
       matched = meta.SheetNames.find(sheet => norm(sheet) === norm(spec.sheet));
+      if (!matched && role === "audit") {
+        matched = meta.SheetNames.find(sheet => norm(sheet) === norm(surveyToGo.sheet));
+        if (matched) spec = surveyToGo;
+      }
       if (matched) book = xlsx.read(bytes, { type: "array", sheets: [matched], cellNF: true, cellFormula: false, cellText: false });
     } catch {
       basic("ARC-001", "No se pudo abrir el Excel. Puede estar dañado o protegido.", "");
       return { file, rows: [], notes };
     }
     if (!matched || !book?.Sheets[matched]) {
-      basic("EST-001", "El archivo no contiene una hoja llamada «" + spec.sheet + "».");
+      basic("EST-001", role === "audit" ? "El archivo no contiene una hoja «Export» ni «Sheet1»." :
+        "El archivo no contiene una hoja llamada «Data».");
       return { file, rows: [], notes };
     }
     file.sheet = matched;
-    const rowsByNumber = new Map();
-    for (const [address, cell] of Object.entries(book.Sheets[matched])) {
-      const position = address.match(/^([A-Z]+)([1-9]\d*)$/);
-      if (!position || (!text(cell.v) && cell.t !== "e")) continue;
-      const number = Number(position[2]);
-      if (!rowsByNumber.has(number)) rowsByNumber.set(number, new Map());
-      rowsByNumber.get(number).set(position[1], cell);
-    }
+    const worksheet = book.Sheets[matched];
+    const range = xlsx.utils.decode_range(worksheet["!ref"] || "A1:A1");
     const find = (headers, aliases) => {
       const labels = aliases.map(header);
       return [...headers].find(([, value]) => labels.includes(value))?.[0];
     };
     const required = Object.entries(spec.required);
     let headers = new Map();
-    let headerRow = 1;
+    let headerRow = range.s.r + 1;
     let score = -1;
-    for (const [number, values] of [...rowsByNumber].sort((a, b) => a[0] - b[0]).slice(0, 12)) {
-      const rowHeaders = new Map([...values].map(([column, cell]) => [column, header(valueOf(cell))]));
+    for (let number = range.s.r + 1; number <= Math.min(range.s.r + 30, range.e.r + 1); number++) {
+      const rowHeaders = new Map();
+      for (let c = range.s.c; c <= range.e.c; c++) {
+        const column = xlsx.utils.encode_col(c);
+        const value = header(valueOf(worksheet[column + number]));
+        if (value) rowHeaders.set(column, value);
+      }
       const found = required.filter(([, aliases]) => find(rowHeaders, aliases)).length;
       if (found > score) {
         score = found;
@@ -789,18 +821,20 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
 
     const data = [];
     const date1904 = Boolean(book.Workbook?.WBProps?.date1904);
-    for (const [number, cells] of rowsByNumber) {
-      if (number <= headerRow) continue;
-      const selected = Object.fromEntries(Object.entries(columns).map(([key, column]) => [key, cells.get(column)]));
+    const fields = Object.entries(columns);
+    const rowRequired = role === "pay" ? required : required.filter(([key]) => key === "id" || key === "country");
+    for (let number = headerRow + 1; number <= range.e.r + 1; number++) {
+      const selected = Object.fromEntries(fields.map(([key, column]) => [key, worksheet[column + number]]));
       if (!Object.values(selected).some(cell => text(cell?.v) || cell?.t === "e")) continue;
       if (role === "audit" && /^filtros aplicados/.test(norm(valueOf(selected.status)))) continue;
       const values = Object.fromEntries(Object.entries(selected).map(([key, cell]) => [key, valueOf(cell)]));
+      const date = dateValue(values.date, xlsx, date1904);
       const row = { file, sheet: matched, row: number, id: identifier(selected.id, xlsx),
         survey: text(values.survey), validator: text(values.validator), auditor: text(values.auditor), country: text(values.country),
         validatorEmail: emailOf(values.email) || emailOf(values.validator),
-        date: dateValue(values.date, xlsx, date1904), dateOriginal: selected.date?.t === "e" ? "#ERROR" : text(values.date) };
+        date: spec === surveyToGo && (date < "1901-01-01" || date >= "9999-01-01") ? "" : date,
+        dateOriginal: selected.date?.t === "e" ? "#ERROR" : text(values.date) };
       data.push(row);
-      const rowRequired = role === "pay" ? required : required.filter(([key]) => key === "id" || key === "country");
       const blanks = rowRequired.filter(([key]) => key === "date" ? !usable(values.date) && selected.date?.t !== "e"
         : key === "validator" ? !usable(row.validator) && !row.validatorEmail : !usable(row[key])).map(([, aliases]) => aliases[0].trim());
       if (blanks.length) notes.push({ code: role === "pay" ? "PAG-001" : "AUD-001",
@@ -832,17 +866,19 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   const dupKey = (row, person) => [row.id, row.survey, person].every(usable)
     ? JSON.stringify([norm(row.id), norm(row.survey), person]) : "";
 
-  function compareSources(pay, audit, alerts) {
+  function compareSources(pay, audit, alerts, ignoredAuditIds = null) {
     const linkedEmails = new Map();
     const auditById = groups(audit, idKey);
     const payById = groups(pay, idKey);
     function candidates(row) {
       const sameId = auditById.get(idKey(row)) || [];
-      const sameSurvey = sameId.filter(match => usable(match.survey) && norm(match.survey) === norm(row.survey));
-      return sameSurvey.length ? sameSurvey : sameId;
+      const registeredMatches = ignoredAuditIds ? sameId.filter(match => match.validatorEmail === row.validatorEmail) : [];
+      const pool = registeredMatches.length ? registeredMatches : sameId;
+      const sameSurvey = pool.filter(match => usable(match.survey) && norm(match.survey) === norm(row.survey));
+      return sameSurvey.length ? sameSurvey : pool;
     }
     const nameEvidence = new Map();
-    for (const row of pay) {
+    for (const row of ignoredAuditIds ? [] : pay) {
       const name = enteredName(row);
       if (!name || !idKey(row)) continue;
       const sameId = payById.get(idKey(row));
@@ -864,7 +900,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       if (!id) continue;
       const initial = candidates(row);
       if (!initial.length) {
-        crossAlert("CRU-001", "El ID " + row.id + " de Data no aparece en los exports cargados.", [row], [row]);
+        if (ignoredAuditIds?.has(id)) crossAlert("CRU-007", "El ID " + row.id +
+          " aparece en el export, pero ninguna revisión está asociada a un validador del padrón.", [row], [row]);
+        else crossAlert("CRU-001", "El ID " + row.id + " de Data no aparece en los exports cargados.", [row], [row]);
         continue;
       }
       matched++;
@@ -887,6 +925,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
         crossAlert("CRU-003", "Para el ID " + row.id + ", el correo " + expected + " " +
           (row.validatorEmail ? "informado en Data" : "vinculado por otros IDs de este lote") +
           " difiere de " + emails.join(", ") + " en el export.", evidence, [row]);
+        if (ignoredAuditIds) continue;
       } else if (emails.length === 1 && sameEmail.length) {
         linkedEmails.set(row, emails[0]);
       }
@@ -919,13 +958,56 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     return { matched, compared, linkedEmails };
   }
 
-  function run(parsed) {
+  function applyCatalog(rows, catalog, alerts) {
+    const byFilename = new Map();
+    const mapped = new Map();
+    const ignoredAuditIds = new Set();
+    const stats = { count: catalog.count, paymentUnidentified: 0, auditIgnored: 0, filenameResolved: 0 };
+    const unidentified = [];
+    for (const row of rows) {
+      const payment = row.file.role === "pay";
+      const known = catalog.identify(row.validatorEmail) || catalog.identify(row.validator);
+      if (known) {
+        mapped.set(row, { ...row, validatorEmail: known.email, validatorName: known.name });
+      } else if (payment) {
+        if (!byFilename.has(row.file.key)) byFilename.set(row.file.key, catalog.fromFile(row.file.name));
+        const owner = byFilename.get(row.file.key);
+        if (owner) {
+          stats.filenameResolved++;
+          mapped.set(row, { ...row, validatorEmail: owner.email, validatorName: owner.name, validatorSource: "Nombre del archivo" });
+        } else {
+          stats.paymentUnidentified++;
+          const pending = { ...row, validatorEmail: "" };
+          mapped.set(row, pending);
+          unidentified.push(pending);
+        }
+      } else {
+        stats.auditIgnored++;
+        if (idKey(row)) ignoredAuditIds.add(idKey(row));
+      }
+    }
+    for (const entries of groups(unidentified, row => JSON.stringify([row.file.key, norm(row.validator)])).values()) {
+      const first = entries[0];
+      const value = usable(first.validator) ? "El valor «" + first.validator + "» no se pudo asociar al padrón. "
+        : "Estas filas no traen un validador que se pueda asociar al padrón. ";
+      const pending = entries.length === 1 ? "Quedó una fila" : "Quedaron " + entries.length + " filas";
+      alerts.push({ code: "PAD-001", summary: value + pending + " de este archivo sin cruce por validador.", rows: entries });
+    }
+    return { mapped, ignoredAuditIds, stats };
+  }
+
+  function run(parsed, catalog = null) {
     const files = parsed.map(item => item.file);
     const rows = parsed.flatMap(item => item.rows);
     const alerts = parsed.flatMap(item => item.notes);
-    const pay = rows.filter(row => row.file.role === "pay");
-    const audit = rows.filter(row => row.file.role === "audit");
-    const cross = pay.length > 0 && audit.some(idKey) ? compareSources(pay, audit, alerts) : null;
+    const mapped = catalog?.count ? applyCatalog(rows, catalog, alerts) : null;
+    const paymentOriginal = rows.filter(row => row.file.role === "pay");
+    const auditOriginal = rows.filter(row => row.file.role === "audit");
+    const pay = mapped ? paymentOriginal.map(row => mapped.mapped.get(row)) : paymentOriginal;
+    const audit = mapped ? auditOriginal.map(row => mapped.mapped.get(row)).filter(Boolean) : auditOriginal;
+    const recognizedPay = mapped ? pay.filter(row => row.validatorEmail) : pay;
+    const cross = pay.length > 0 && auditOriginal.some(idKey)
+      ? compareSources(recognizedPay, audit, alerts, mapped?.ignoredAuditIds) : null;
     const identity = row => row.validatorEmail || cross?.linkedEmails.get(row) || "";
 
     for (const [source, code, label] of [[pay, "DUP-001", "los formatos de pago"], [audit, "DUP-004", "los exports"]]) {
@@ -964,20 +1046,108 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       const [title, action] = codes[alert.code];
       const { affectedRows = alert.rows, ...details } = alert;
       return { ...details, title, action, folio: alert.code + "-" + String(index).padStart(3, "0"),
-        rows: alert.rows.map(row => cross?.linkedEmails.has(row) && !row.validatorEmail
-          ? { ...row, validatorEmail: identity(row) } : row),
+        rows: alert.rows.map(row => mapped?.mapped.get(row) || (cross?.linkedEmails.has(row) && !row.validatorEmail
+          ? { ...row, validatorEmail: identity(row) } : row)),
         files: [...new Set(affectedRows.map(row => row.file.key))] };
     });
     const byFile = new Map(files.map(file => [file.key, []]));
     for (const issue of issues) for (const key of issue.files) byFile.get(key).push(issue);
     return { files, issues, byFile, rows: rows.length,
       cross: { paymentRows: pay.length, active: !!cross, matched: cross?.matched || 0, compared: cross?.compared || 0 },
+      catalog: mapped?.stats || null,
       affected: files.filter(file => byFile.get(file.key).length).length };
   }
 
-  const api = { allowed, specs, expand, parse, run, norm, limits };
+  const api = { allowed, specs, expand, parse, run, norm, emailOf, limits };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.AlertEngine = api;
+})(globalThis);
+</script>
+<script>(function (root) {
+  "use strict";
+
+  const engine = typeof module !== "undefined" && module.exports ? require("./engine.js") : root.AlertEngine;
+  const { emailOf, norm } = engine;
+  const wordKey = value => norm(value).replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const lookupKey = value => emailOf(value) || wordKey(value);
+  const header = value => wordKey(value).replace(/ /g, "");
+  const columns = [
+    ["Nombre", "Nombre completo", "Validador", "Nombre del validador"],
+    ["Correo", "Email", "Correo electrónico", "Correo del validador", "Correo validador", "Gmail"],
+    ["Alias", "Aliases", "Usuario", "Usuario del export", "RvwName"]
+  ].map(list => list.map(header));
+
+  function parse(bytes, xlsx) {
+    const book = xlsx.read(bytes, { type: "array", cellFormula: false });
+    for (const sheetName of book.SheetNames) {
+      const sheet = book.Sheets[sheetName];
+      if (!sheet?.["!ref"]) continue;
+      const range = xlsx.utils.decode_range(sheet["!ref"]);
+      const preview = xlsx.utils.sheet_to_json(sheet, { header: 1, defval: "", blankrows: true,
+        range: { s: range.s, e: { r: Math.min(range.s.r + 15, range.e.r), c: range.e.c } } });
+      const headerRow = preview.findIndex(row => columns.slice(0, 2).every(aliases => row.some(value => aliases.includes(header(value)))));
+      if (headerRow === -1) continue;
+      const [nameCol, emailCol, aliasCol] = columns.map(aliases => preview[headerRow].findIndex(value => aliases.includes(header(value))));
+      const firstRow = range.s.r + headerRow + 1;
+      if (range.e.r - firstRow + 1 > 10000) throw new Error("El padrón admite hasta 10.000 filas.");
+      const rows = xlsx.utils.sheet_to_json(sheet, { header: 1, defval: "", blankrows: true,
+        range: { s: { r: firstRow, c: range.s.c }, e: { r: range.e.r, c: Math.max(nameCol, emailCol, aliasCol) + range.s.c } } });
+      const entries = [];
+      const invalid = [];
+      rows.forEach((row, index) => {
+        const name = String(row[nameCol] ?? "").trim();
+        const rawEmail = String(row[emailCol] ?? "").trim();
+        const aliases = String(row[aliasCol] ?? "").split(/[;|\n]+/).map(alias => alias.trim()).filter(Boolean);
+        if (!name && !rawEmail && !aliases.length) return;
+        const email = emailOf(rawEmail);
+        if (!wordKey(name) || !email) invalid.push(firstRow + index + 1);
+        else entries.push({ name, email, aliases });
+      });
+      if (invalid.length) throw new Error("Revisa el nombre o correo en las filas " + invalid.slice(0, 8).join(", ") +
+        (invalid.length > 8 ? " y " + (invalid.length - 8) + " más" : "") + ".");
+      if (!entries.length) throw new Error("El padrón debe tener al menos un nombre con correo.");
+      return entries;
+    }
+    throw new Error("El Excel del padrón debe tener columnas Nombre y Correo.");
+  }
+
+  function build(entries) {
+    const people = new Map();
+    const lookup = new Map();
+    const fileNames = new Map();
+    for (const entry of entries) {
+      if (!entry || typeof entry.name !== "string" || !wordKey(entry.name) || !emailOf(entry.email) ||
+        !Array.isArray(entry.aliases) || entry.aliases.some(alias => typeof alias !== "string")) throw new Error("Padrón inválido.");
+      const email = emailOf(entry.email);
+      if (!people.has(email)) people.set(email, { name: entry.name, email });
+      for (const value of [entry.email, entry.name, ...entry.aliases]) {
+        const key = lookupKey(value);
+        if (!key) continue;
+        if (!lookup.has(key)) lookup.set(key, new Set());
+        lookup.get(key).add(email);
+        if (!emailOf(value) && (value === entry.name || /[\p{L}\p{N}].{2,}/u.test(value))) fileNames.set(wordKey(value), key);
+      }
+    }
+    function identify(value) {
+      const key = lookupKey(value);
+      if (people.has(key)) return people.get(key);
+      const emails = lookup.get(key);
+      return emails?.size === 1 ? people.get([...emails][0]) : null;
+    }
+    function fromFile(filename) {
+      const basename = filename.split(/[\\/]/).at(-1).replace(/\.xlsx$/i, "");
+      const searchable = " " + wordKey(basename) + " ";
+      const matches = [...fileNames.keys()].filter(key => searchable.includes(" " + key + " "));
+      const specific = matches.filter(key => !matches.some(other => other !== key && (" " + other + " ").includes(" " + key + " ")));
+      const emails = new Set(specific.flatMap(key => [...lookup.get(fileNames.get(key))]));
+      return emails.size === 1 ? people.get([...emails][0]) : null;
+    }
+    return { identify, fromFile, count: people.size, ambiguous: [...lookup.values()].filter(set => set.size > 1).length };
+  }
+
+  const api = { parse, build };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.ValidatorCatalog = api;
 })(globalThis);
 </script>
 <script>(function (root) {
@@ -1003,6 +1173,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       ["Archivos con hallazgos", result.affected], ["Filas revisadas", result.rows], ["Hallazgos", result.issues.length],
       ["Filas de pago", result.cross.paymentRows], ["Filas de pago con ID en el export", result.cross.active ? result.cross.matched : "Cruce pendiente"],
       ["Fechas comparadas", result.cross.active ? result.cross.compared : "Cruce pendiente"],
+      ...(result.catalog ? [["Validadores en el padrón", result.catalog.count],
+        ["Filas de export omitidas", result.catalog.auditIgnored],
+        ["Filas de pago sin validador identificado", result.catalog.paymentUnidentified],
+        ["Filas identificadas por nombre de archivo", result.catalog.filenameResolved]] : []),
       ["Un hallazgo puede afectar varias filas. Consulta la hoja Evidencia para ver todas las referencias."]
     ], [36, 30], "Reporte de alertas de validación", false);
     add("Hallazgos",
@@ -1012,12 +1186,14 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     const evidence = result.issues.flatMap(issue => issue.rows.map(row => [
       issue.folio, row.file.type, row.file.name, row.sheet || null, row.row ?? null, row.id || null, row.survey || null,
       row.country || null, row.auditor || null, row.validator || null, row.validatorEmail || null,
+      row.validatorName || null, row.validatorSource || null,
       row.date ? new Date(row.date + "T00:00:00Z") : row.dateOriginal || null
     ]));
-    const columns = ["Folio", "Tipo de archivo", "Archivo", "Hoja", "Fila", "ID", "Survey Name", "País", "Auditor", "Validador informado", "Correo del validador", "Fecha de validación"];
+    const columns = ["Folio", "Tipo de archivo", "Archivo", "Hoja", "Fila", "ID", "Survey Name", "País", "Auditor", "Validador informado",
+      "Correo del validador", "Nombre en el padrón", "Fuente del validador", "Fecha de validación"];
     const block = 900_000;
     for (let i = 0; i < evidence.length; i += block) add(i ? "Evidencia " + (i / block + 1) : "Evidencia", columns,
-      evidence.slice(i, i + block), [21, 22, 64, 12, 9, 18, 34, 14, 27, 30, 36, 23], "Filas y archivos de origen");
+      evidence.slice(i, i + block), [21, 22, 64, 12, 9, 18, 34, 14, 27, 30, 36, 26, 25, 23], "Filas y archivos de origen");
     add("Archivos", ["Tipo", "Archivo", "Hoja", "Filas revisadas", "Hallazgos", "Estado"],
       result.files.map(file => {
         const relevant = result.byFile.get(file.key).length;
@@ -1111,6 +1287,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
           row.auditor ? "auditor " + row.auditor : "",
           row.validator ? "validador " + row.validator : "",
           row.validatorEmail && row.validatorEmail !== row.validator?.toLowerCase() ? "correo " + row.validatorEmail : "",
+          row.validatorSource ? "identificado por " + row.validatorSource.toLowerCase() : "",
           row.date ? "fecha " + row.date : row.dateOriginal ? "valor de fecha «" + row.dateOriginal + "»" : ""
         ].filter(Boolean).join(" / ");
         paragraph(description, colors.note, left + 3, span - 3, 8.7);
@@ -1160,6 +1337,9 @@ const $ = id => document.getElementById(id);
 const num = new Intl.NumberFormat("es-CO");
 const engine = globalThis.AlertEngine;
 const reports = globalThis.AlertReports;
+const catalogReader = globalThis.ValidatorCatalog;
+const catalogKey = "alertas-validadores.padron.v1";
+const excelMime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 const queue = { pay: new Map(), audit: new Map() };
 const roles = ["pay", "audit"];
 const pageSize = 15;
@@ -1167,6 +1347,7 @@ let result;
 let selectedIssues = [];
 let page = 0;
 let busy = false;
+let activeCatalog = null;
 
 function element(tag, text, cls) {
   const node = document.createElement(tag);
@@ -1229,7 +1410,30 @@ function addFiles(role, incoming) {
 
 function setBusy(value) {
   busy = value;
-  for (const id of ["run", "reset", "pay", "audit", "download-zip", "download-excel"]) $(id).disabled = value;
+  for (const id of ["run", "reset", "pay", "audit", "download-zip", "download-excel", "catalog-file", "catalog-remove", "catalog-template"]) {
+    $(id).disabled = value;
+  }
+}
+
+function renderCatalog(message = "", error = false) {
+  const state = $("catalog-state");
+  $("catalog-remove").hidden = !activeCatalog;
+  state.classList.toggle("error", error);
+  const count = activeCatalog?.count || 0;
+  const saved = count
+    ? num.format(count) + (count === 1 ? " validador guardado en este navegador." : " validadores guardados en este navegador.")
+    : "Aún no hay padrón guardado. Cárgalo para filtrar los validadores de los exports.";
+  const ambiguity = activeCatalog?.ambiguous ? " Hay " + num.format(activeCatalog.ambiguous) +
+    " nombres o alias compartidos. Para esas personas usa el correo." : "";
+  state.textContent = [message, saved + ambiguity].filter(Boolean).join(" ");
+}
+
+try {
+  const saved = localStorage.getItem(catalogKey);
+  if (saved) activeCatalog = catalogReader.build(JSON.parse(saved));
+  renderCatalog();
+} catch {
+  renderCatalog("No se pudo leer el padrón guardado.", true);
 }
 
 function renderMetrics() {
@@ -1249,10 +1453,12 @@ function renderMetrics() {
     : "Los archivos cargados superaron las reglas de revisión.";
   const cross = result.cross;
   const crossSummary = cross.active
-    ? "IDs encontrados en el export: " + num.format(cross.matched) + " de " + num.format(cross.paymentRows) +
-      " filas de pago. Fechas comparadas: " + num.format(cross.compared) + "."
+    ? "Filas de pago con coincidencia en el export: " + num.format(cross.matched) + " de " + num.format(cross.paymentRows) +
+      ". Fechas comparadas: " + num.format(cross.compared) + "."
     : cross.paymentRows ? "Agrega un export con registros válidos para cruzar las fechas y confirmar los correos." : "";
-  $("result-subtitle").textContent = [crossSummary, reportSummary].filter(Boolean).join(" ");
+  const catalogSummary = result.catalog ? "Filas de export omitidas por validador fuera del padrón: " +
+    num.format(result.catalog.auditIgnored) + "." : "";
+  $("result-subtitle").textContent = [crossSummary, catalogSummary, reportSummary].filter(Boolean).join(" ");
 }
 
 function setView(fileView) {
@@ -1275,7 +1481,8 @@ function renderFiles() {
 function description(row) {
   return [row.file.name, row.sheet ? "hoja " + row.sheet : "", row.row ? "fila " + row.row : "",
     row.id ? "ID " + row.id : "", row.survey, row.country, row.auditor, row.validator,
-    row.validatorEmail && row.validatorEmail !== row.validator.toLowerCase() ? row.validatorEmail : "",
+    row.validatorEmail && row.validatorEmail !== row.validator?.toLowerCase() ? row.validatorEmail : "",
+    row.validatorSource ? "Identificado por " + row.validatorSource.toLowerCase() : "",
     row.date || row.dateOriginal].filter(Boolean).join(" · ");
 }
 
@@ -1344,6 +1551,62 @@ function present(nextResult) {
 
 const pause = () => new Promise(resolve => setTimeout(resolve, 0));
 
+$("catalog-file").addEventListener("change", async event => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file || busy) return;
+  if (!/\.xlsx$/i.test(file.name) || file.size > 10_000_000) {
+    renderCatalog("Usa un Excel .xlsx de hasta 10 MB.", true);
+    return;
+  }
+  setBusy(true);
+  try {
+    let entries;
+    let next;
+    try {
+      entries = catalogReader.parse(new Uint8Array(await file.arrayBuffer()), XLSX);
+      next = catalogReader.build(entries);
+    } catch (error) {
+      renderCatalog(error.message || "No se pudo leer el Excel del padrón.", true);
+      return;
+    }
+    try {
+      localStorage.setItem(catalogKey, JSON.stringify(entries));
+    } catch {
+      renderCatalog("El navegador impidió guardar el padrón. Revisa los permisos de almacenamiento del sitio.", true);
+      return;
+    }
+    const updated = Boolean(activeCatalog);
+    activeCatalog = next;
+    clearResults();
+    renderCatalog(updated ? "Padrón reemplazado." : "Padrón cargado.");
+  } finally {
+    setBusy(false);
+  }
+});
+
+$("catalog-remove").addEventListener("click", () => {
+  if (busy) return;
+  try {
+    localStorage.removeItem(catalogKey);
+  } catch {
+    renderCatalog("El navegador impidió quitar el padrón.", true);
+    return;
+  }
+  activeCatalog = null;
+  clearResults();
+  renderCatalog("Padrón retirado de este navegador.");
+});
+
+$("catalog-template").addEventListener("click", () => {
+  if (busy) return;
+  const workbook = XLSX.utils.book_new();
+  const sheet = XLSX.utils.aoa_to_sheet([["Nombre", "Correo", "Alias"]]);
+  sheet["!cols"] = [{ wch: 28 }, { wch: 34 }, { wch: 34 }];
+  XLSX.utils.book_append_sheet(workbook, sheet, "Validadores");
+  save(XLSX.write(workbook, { type: "array", bookType: "xlsx" }), "Plantilla padrón de validadores.xlsx", excelMime);
+});
+
 for (const role of roles) {
   $(role).addEventListener("change", event => {
     addFiles(role, event.target.files);
@@ -1401,9 +1664,9 @@ $("input-form").addEventListener("submit", async event => {
       }
       $("progress").value = index + 1;
     }
-    message("Comprobando campos y repeticiones…");
+    message("Comprobando campos, fechas y validadores…");
     await pause();
-    present(engine.run(parsed));
+    present(engine.run(parsed, activeCatalog));
     message("Revisión terminada. " + num.format(result.issues.length) +
       (result.issues.length === 1 ? " hallazgo." : " hallazgos."));
   } catch {
@@ -1435,8 +1698,7 @@ async function download(type) {
   try {
     const bytes = isExcel ? reports.makeExcel(result, XLSX, result.generated) :
       reports.makeZip(result, fflate, jspdf.jsPDF, result.generated, $("brand-logo").getAttribute("src"));
-    save(bytes, isExcel ? "Reporte de alertas.xlsx" : "Reportes de alertas.zip", isExcel ?
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : "application/zip");
+    save(bytes, isExcel ? "Reporte de alertas.xlsx" : "Reportes de alertas.zip", isExcel ? excelMime : "application/zip");
     message("Descarga preparada.");
   } catch {
     message("No se pudo generar la descarga. Vuelve a intentarlo con un lote más pequeño.", true);
